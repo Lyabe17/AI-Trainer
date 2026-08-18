@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Trainer — JSS Math & Science</title>
+<style>
+:root{--bg:#f5f7ff;--card:#fff;--text:#172033;--muted:#667085;--primary:#5b4bdb;--primary2:#7b68ee;--line:#e5e7eb;--good:#15803d}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,#5145cd,#7c63e9);color:#fff;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:800}.tag{opacity:.9;font-size:13px}
+main{max-width:1100px;margin:auto;padding:35px 18px 70px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:25px;padding:40px;box-shadow:0 10px 35px #26305b12}
+h1{font-size:44px;margin:0 0 10px}.hero p{font-size:18px;color:var(--muted);max-width:700px}
+.section{margin-top:28px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;cursor:pointer;transition:.2s;box-shadow:0 6px 18px #26305b0c}
+.card:hover{transform:translateY(-3px);border-color:var(--primary)}
+.card h3{margin:5px 0 8px}.card p{color:var(--muted);margin:0}.icon{font-size:30px}
+button{border:0;border-radius:12px;padding:12px 17px;background:var(--primary);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#eceaff;color:#4035a9}.lesson{display:none;background:var(--card);border-radius:20px;padding:28px;margin-top:25px;border:1px solid var(--line)}
+.lesson.active{display:block}.formula{background:#f0eeff;padding:18px;border-radius:14px;font-size:22px;font-weight:800;text-align:center}
+.quiz{margin-top:20px}.answer{display:block;width:100%;margin:8px 0;background:#f7f7fb;color:var(--text);text-align:left;border:1px solid var(--line)}
+.answer:hover{background:#eceaff}.result{font-weight:700;margin-top:12px}
+.tutor{margin-top:25px;background:#111827;color:white;border-radius:20px;padding:25px}.tutor textarea{width:100%;min-height:90px;border-radius:12px;padding:12px;margin:10px 0;border:0;font:inherit}
+.reply{background:#fff;color:#172033;border-radius:14px;padding:16px;margin-top:12px;display:none;white-space:pre-wrap}
+.progress{font-weight:700;color:var(--good)}footer{text-align:center;color:var(--muted);padding:20px}
+
+.auth-backdrop{position:fixed;inset:0;background:#10152bb8;display:none;align-items:center;justify-content:center;z-index:20;padding:18px}
+.auth-backdrop.show{display:flex}.auth-box{background:#fff;width:min(430px,100%);border-radius:22px;padding:28px;box-shadow:0 25px 70px #0004;position:relative}
+.auth-box h2{margin-top:0}.auth-box input{width:100%;padding:13px;margin:7px 0 12px;border:1px solid #d9dce5;border-radius:10px;font:inherit}
+.auth-box .full{width:100%;margin-top:6px}.auth-close{position:absolute;right:15px;top:12px;background:#f1f1f6;color:#333;padding:7px 10px}.auth-switch{text-align:center;color:#667085;margin-top:16px}.auth-switch button{background:none;color:#5145cd;padding:0}.auth-msg{min-height:20px;font-weight:700;margin:5px 0}.account{display:flex;align-items:center;gap:9px}.account button{padding:9px 12px}.hidden{display:none!important}
+
+
+.dashboard{display:none;margin-top:25px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:25px;box-shadow:0 10px 30px #26305b0c}
+.dashboard.show{display:block}.dash-top{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}
+.dash-title{margin:0}.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.stat{background:#f7f7fb;border-radius:15px;padding:16px}.stat strong{display:block;font-size:25px}.stat span{color:var(--muted);font-size:13px}
+.progress-wrap{margin:18px 0}.bar{height:13px;background:#e9e7f8;border-radius:99px;overflow:hidden}.bar-fill{height:100%;width:0;background:var(--primary);transition:.4s}
+.dash-subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:15px}
+.subject-progress{border:1px solid var(--line);border-radius:15px;padding:16px}
+.score-list{margin:10px 0 0;padding-left:20px;color:var(--muted)}
+@media(max-width:700px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+
+@media(max-width:600px){h1{font-size:34px}.hero{padding:27px}header{padding:18px}.tag{display:none}}
+</style>
+</head>
+<body>
+<div id="authModal" class="auth-backdrop">
+  <div class="auth-box">
+    <button class="auth-close" onclick="closeAuth()">✕</button>
+    <div id="loginForm">
+      <h2>👋 Welcome back!</h2>
+      <p>Login to continue your AI Trainer journey.</p>
+      <div id="loginMsg" class="auth-msg"></div>
+      <input id="loginEmail" type="email" placeholder="Email address" autocomplete="email">
+      <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+      <button class="full" onclick="login()">Login</button>
+      <div class="auth-switch">Don't have an account? <button onclick="openAuth('signup')">Sign Up</button></div>
+    </div>
+    <div id="signupForm" class="hidden">
+      <h2>✨ Create your account</h2>
+      <p>Start learning with AI Trainer.</p>
+      <div id="signupMsg" class="auth-msg"></div>
+      <input id="signupName" type="text" placeholder="Your name" autocomplete="name">
+      <input id="signupEmail" type="email" placeholder="Email address" autocomplete="email">
+      <input id="signupPassword" type="password" placeholder="Password (6+ characters)" autocomplete="new-password">
+      <select id="signupClass" style="width:100%;padding:13px;margin:7px 0 12px;border:1px solid #d9dce5;border-radius:10px;font:inherit">
+        <option value="JSS 1">JSS 1</option><option value="JSS 2">JSS 2</option><option value="JSS 3">JSS 3</option>
+      </select>
+      <button class="full" onclick="signup()">Create Account</button>
+      <div class="auth-switch">Already have an account? <button onclick="openAuth('login')">Login</button></div>
+    </div>
+  </div>
+</div>
+
+<header>
+<div class="logo">🤖 AI Trainer</div>
+<div class="account">
+<span id="welcomeUser" class="tag">Not signed in</span>
+<button id="loginBtn" onclick="openAuth('login')">Login</button>
+<button id="signupBtn" onclick="openAuth('signup')">Sign Up</button>
+<button id="logoutBtn" class="hidden" onclick="logout()">Logout</button>
+</div>
+</header>
+<main>
+<section class="hero">
+<h1>Learn it. Understand it. Master it. 🚀</h1>
+<p>A friendly study space for learners who want Mathematics and Basic Science explained in simple steps.</p>
+<button onclick="document.getElementById('levels').scrollIntoView({behavior:'smooth'})">Start Learning</button>
+<span id="progress" class="progress" style="margin-left:15px"></span><p id="profileNote" class="tag" style="color:#667085;margin-top:15px"></p>
+
+</section>
+
+<section id="dashboard" class="dashboard">
+  <div class="dash-top">
+    <div>
+      <h2 class="dash-title">👋 Welcome, <span id="dashName">Student</span>!</h2>
+      <p id="dashClass" style="color:#667085;margin:6px 0">Your class</p>
+    </div>
+    <button class="secondary" onclick="showDashboard()">Refresh Dashboard</button>
+  </div>
+  <div class="stat-grid">
+    <div class="stat"><strong id="dashLessons">0</strong><span>Lessons completed</span></div>
+    <div class="stat"><strong id="dashQuizScore">0%</strong><span>Quiz average</span></div>
+    <div class="stat"><strong id="dashSubjects">0/2</strong><span>Subjects started</span></div>
+    <div class="stat"><strong id="dashProgress">0%</strong><span>Overall progress</span></div>
+  </div>
+  <div class="progress-wrap">
+    <b>Overall learning progress</b>
+    <div class="bar"><div id="dashBar" class="bar-fill"></div></div>
+  </div>
+  <h3>Your subjects</h3>
+  <div class="dash-subjects">
+    <div class="subject-progress"><b>📐 Mathematics</b><p id="mathStatus">Not completed</p><div class="bar"><div id="mathBar" class="bar-fill"></div></div><ul id="mathScores" class="score-list"></ul></div>
+    <div class="subject-progress"><b>🔬 Basic Science</b><p id="scienceStatus">Not completed</p><div class="bar"><div id="scienceBar" class="bar-fill"></div></div><ul id="scienceScores" class="score-list"></ul></div>
+  </div>
+</section>
+
+<section id="levels" class="section">
+<h2>Choose your class</h2>
+<div class="grid">
+<div class="card" onclick="chooseLevel('JSS 1')"><div class="icon">🌱</div><h3>JSS 1</h3><p>Build strong foundations.</p></div>
+<div class="card" onclick="chooseLevel('JSS 2')"><div class="icon">📘</div><h3>JSS 2</h3><p>Build and practise your skills.</p></div>
+<div class="card" onclick="chooseLevel('JSS 3')"><div class="icon">🎯</div><h3>JSS 3</h3><p>Revise and prepare confidently.</p></div>
+</div>
+</section>
+
+<section class="section">
+<h2 id="chosen">Pick a subject</h2>
+<div class="grid">
+<div class="card" onclick="showLesson('math')"><div class="icon">📐</div><h3>Mathematics</h3><p>Step-by-step maths made easier.</p></div>
+<div class="card" onclick="showLesson('science')"><div class="icon">🔬</div><h3>Basic Science</h3><p>Understand science with simple examples.</p></div>
+</div>
+</section>
+
+<section id="math" class="lesson">
+<h2>📐 Mathematics — Volume of a Cuboid</h2>
+<p>A cuboid is a 3D shape with <b>length, width and height</b>.</p>
+<div class="formula">Volume = Length × Width × Height</div>
+<p><b>Example:</b> Length = 5 m, Width = 2 m, Height = 3 m.</p>
+<p>Volume = 5 × 2 × 3 = <b>30 m³</b>.</p>
+<div class="quiz"><h3>Quick practice</h3><p>What is the volume of a cuboid with L = 4 m, W = 2 m and H = 3 m?</p>
+<button class="answer" onclick="check(this,false)">A. 9 m³</button>
+<button class="answer" onclick="check(this,true)">B. 24 m³</button>
+<button class="answer" onclick="check(this,false)">C. 12 m³</button><div class="result"></div></div>
+<button class="secondary" onclick="complete('math')">Mark lesson complete ✓</button>
+</section>
+
+<section id="science" class="lesson">
+<h2>🔬 Basic Science — Air Pollution</h2>
+<p>Air pollution happens when harmful substances enter the air.</p>
+<p>Examples include <b>smoke, dust and harmful gases</b>.</p>
+<div class="quiz"><h3>Quick practice</h3><p>Which one is an air pollutant?</p>
+<button class="answer" onclick="check(this,true)">A. Smoke</button>
+<button class="answer" onclick="check(this,false)">B. Clean air</button>
+<button class="answer" onclick="check(this,false)">C. Fresh water</button><div class="result"></div></div>
+<button class="secondary" onclick="complete('science')">Mark lesson complete ✓</button>
+</section>
+
+<section class="tutor">
+<h2>🤖 Ask AI Trainer</h2>
+<p>Type a simple question. This starter version gives offline explanations for common JSS topics.</p>
+<textarea id="question" placeholder="Example: I don't understand volume."></textarea>
+<button onclick="askTutor()">Ask Trainer</button>
+<div id="reply" class="reply"></div>
+</section>
+</main>
+<footer>AI Trainer • A simple learning project for JSS 1–JSS 3</footer>
+<script>
+const AUTH_KEY='ai_trainer_users_v1', SESSION_KEY='ai_trainer_session_v1';
+function getUsers(){try{return JSON.parse(localStorage.getItem(AUTH_KEY)||'{}')}catch(e){return {}}}
+function saveUsers(u){localStorage.setItem(AUTH_KEY,JSON.stringify(u))}
+function currentUser(){const email=localStorage.getItem(SESSION_KEY);return email?getUsers()[email]:null}
+function openAuth(mode){
+  document.getElementById('authModal').classList.add('show');
+  document.getElementById('loginForm').classList.toggle('hidden',mode!=='login');
+  document.getElementById('signupForm').classList.toggle('hidden',mode!=='signup');
+  document.getElementById('loginMsg').textContent=''; document.getElementById('signupMsg').textContent='';
+}
+function closeAuth(){document.getElementById('authModal').classList.remove('show')}
+function signup(){
+  const name=document.getElementById('signupName').value.trim(), email=document.getElementById('signupEmail').value.trim().toLowerCase(), pass=document.getElementById('signupPassword').value, cls=document.getElementById('signupClass').value;
+  const msg=document.getElementById('signupMsg'), users=getUsers();
+  if(!name||!email||!pass){msg.style.color='#b42318';msg.textContent='Please fill in every field.';return}
+  if(pass.length<6){msg.style.color='#b42318';msg.textContent='Password must be at least 6 characters.';return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.style.color='#b42318';msg.textContent='Please enter a valid email.';return}
+  if(users[email]){msg.style.color='#b42318';msg.textContent='An account with this email already exists.';return}
+  users[email]={name,email,password:pass,class:cls,createdAt:new Date().toISOString()};
+  saveUsers(users);localStorage.setItem(SESSION_KEY,email);closeAuth();updateAuthUI();chooseLevel(cls);
+}
+function login(){
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase(), pass=document.getElementById('loginPassword').value, msg=document.getElementById('loginMsg'), users=getUsers();
+  if(!users[email]||users[email].password!==pass){msg.style.color='#b42318';msg.textContent='Email or password is incorrect.';return}
+  localStorage.setItem(SESSION_KEY,email);closeAuth();updateAuthUI();chooseLevel(users[email].class);
+}
+function logout(){localStorage.removeItem(SESSION_KEY);updateAuthUI()}
+function updateAuthUI(){
+  const u=currentUser(), welcome=document.getElementById('welcomeUser'), loginBtn=document.getElementById('loginBtn'), signupBtn=document.getElementById('signupBtn'), logoutBtn=document.getElementById('logoutBtn'), note=document.getElementById('profileNote');
+  if(u){welcome.textContent='Hi, '+u.name+' • '+u.class;loginBtn.classList.add('hidden');signupBtn.classList.add('hidden');logoutBtn.classList.remove('hidden');note.textContent='Signed in as '+u.email+' • Your progress is saved on this browser.'}
+  else{document.getElementById('dashboard').classList.remove('show');welcome.textContent='Not signed in';loginBtn.classList.remove('hidden');signupBtn.classList.remove('hidden');logoutBtn.classList.add('hidden');note.textContent='Sign in to keep your learning profile on this browser.'}
+}
+
+let level=localStorage.getItem('level')||'JSS 1';
+function chooseLevel(l){level=l;localStorage.setItem('level',l);document.getElementById('chosen').textContent=l+' — Pick a subject';window.scrollTo({top:document.querySelector('.section').offsetTop-80,behavior:'smooth'})}
+function showLesson(id){document.querySelectorAll('.lesson').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'})}
+function check(btn,correct){
+ let r=btn.parentElement.querySelector('.result');
+ r.textContent=correct?'✅ Correct! Great job!':'❌ Not quite. Try again and remember the lesson.';
+ r.style.color=correct?'#15803d':'#b42318';
+ const subject=btn.closest('.lesson')?.id;
+ if(subject){localStorage.setItem('quiz_'+subject,correct?'100':'0');showDashboard()}
+}
+function complete(subject){
+ localStorage.setItem('complete_'+subject,'yes');
+ localStorage.setItem('quiz_'+subject,localStorage.getItem('quiz_'+subject)||'0');
+ updateProgress(); showDashboard(); alert('Lesson completed! 🎉');
+}
+
+function showDashboard(){
+ const u=currentUser();
+ const d=document.getElementById('dashboard');
+ if(!u){d.classList.remove('show');return}
+ d.classList.add('show');
+ document.getElementById('dashName').textContent=u.name;
+ document.getElementById('dashClass').textContent=u.class+' • Your learning dashboard';
+ const subjects=['math','science'];
+ const completed=subjects.filter(s=>localStorage.getItem('complete_'+s)==='yes').length;
+ const scores=subjects.map(s=>Number(localStorage.getItem('quiz_'+s)||0)).filter(n=>n>0);
+ const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
+ const progress=Math.round((completed/2)*100);
+ document.getElementById('dashLessons').textContent=completed;
+ document.getElementById('dashQuizScore').textContent=avg+'%';
+ document.getElementById('dashSubjects').textContent=completed+'/2';
+ document.getElementById('dashProgress').textContent=progress+'%';
+ document.getElementById('dashBar').style.width=progress+'%';
+ ['math','science'].forEach(s=>{
+   const done=localStorage.getItem('complete_'+s)==='yes';
+   const score=localStorage.getItem('quiz_'+s);
+   const name=s==='math'?'math':'science';
+   document.getElementById(name+'Status').textContent=done?'✅ Lesson completed':'📖 Keep learning';
+   document.getElementById(name+'Bar').style.width=done?'100%':(score?'50%':'0%');
+   document.getElementById(name+'Scores').innerHTML=score?'<li>Latest quiz: <b>'+score+'%</b></li>':'<li>No quiz score yet</li>';
+ });
+}
+
+function updateProgress(){let n=(localStorage.getItem('complete_math')==='yes'?1:0)+(localStorage.getItem('complete_science')==='yes'?1:0);document.getElementById('progress').textContent='Progress: '+n+'/2 lessons'}
+function askTutor(){
+ let q=document.getElementById('question').value.toLowerCase(),a='';
+ if(!q.trim())return;
+ if(q.includes('volume')||q.includes('cuboid'))a='No problem! 😊 Volume means the amount of space inside a 3D object. For a cuboid, use: Volume = Length × Width × Height. Try multiplying the three measurements together.';
+ else if(q.includes('fraction'))a='A fraction shows part of a whole. The top number is the numerator and the bottom number is the denominator. Example: 3/4 means 3 parts out of 4 equal parts.';
+ else if(q.includes('pollution')||q.includes('air'))a='Air pollution means harmful substances are added to the air. Smoke, dust and some gases are examples. It can make air unhealthy to breathe.';
+ else if(q.includes('force'))a='A force is a push or a pull. For example, pushing a door is a force.';
+ else a='I can help! Try asking about volume, cuboids, fractions, air pollution or force. In the full AI version, you will be able to ask many more questions.';
+ let box=document.getElementById('reply');box.textContent=a;box.style.display='block'
+}
+updateProgress();
+updateAuthUI();
+showDashboard();
+</script>
+</body>
+</html>
